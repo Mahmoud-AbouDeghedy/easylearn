@@ -1,10 +1,9 @@
 # EasyLearn — a mini e-learning platform (microservices)
 
-> A production-style learning project built to practise the exact stack in the
-> Easygenerator Full-Stack role: **React + TypeScript** on the front end,
-> **NestJS + Node.js** microservices on the back end, **MongoDB** for data,
-> **RabbitMQ** for event-driven messaging, all wired together behind an
-> **API gateway** with real **security** baked in.
+> An event-driven e-learning platform built with **React + TypeScript** on the
+> front end, **NestJS + Node.js** microservices on the back end, **MongoDB** for
+> data, and **RabbitMQ** for messaging — all wired together behind an **API
+> gateway** with real **security** baked in.
 
 EasyLearn lets **authors** create courses (lessons + a quiz), **learners** enroll,
 study, and take quizzes, and everyone gets **live notifications** as things
@@ -13,7 +12,7 @@ can log in and explore every feature immediately.
 
 <br/>
 
-## ✨ What's inside (and why it's good interview practice)
+## ✨ What's inside
 
 | Area | What you'll see in the code |
 | --- | --- |
@@ -23,11 +22,7 @@ can log in and explore every feature immediately.
 | **NestJS** | Modules, controllers, services, DI, DTOs, validation pipes, **guards**, custom decorators |
 | **React** | Vite SPA, React Query data layer, React Router, react-hook-form + zod, a real design system in SCSS |
 | **Security** | JWT auth, bcrypt, RBAC, gateway-only auth, header-spoof defense, rate limiting, input validation, and more — see [`docs/SECURITY.md`](docs/SECURITY.md) |
-| **Testing** | Example unit tests for the most security-critical logic |
-
-📚 **Start here for the interview:** [`docs/STUDY-GUIDE.md`](docs/STUDY-GUIDE.md) — a large Q&A
-covering every technology above, the main security principles, and
-company/role-specific questions.
+| **Testing** | Unit tests for the most security-critical logic |
 
 <br/>
 
@@ -183,7 +178,6 @@ easylearn/
 │
 ├─ scripts/                # seed.ts + reset.ts (demo data)
 └─ docs/
-   ├─ STUDY-GUIDE.md       # ⭐ the big interview Q&A
    ├─ SECURITY.md          # security principles, shown in the code
    └─ ARCHITECTURE.md      # how the pieces fit together
 ```

@@ -1,8 +1,8 @@
 # Security in EasyLearn — principles, attacks, and where they live in the code
 
 This document maps each **security principle** to **the attack it prevents** and
-**the exact file** where you can see it in action. In an interview you can open
-any of these and explain it. Everything here is implemented in the project.
+**the exact file** where you can see it in action. Everything described here is
+implemented in the project.
 
 > **The mental model:** *Never trust input. Authenticate once, authorize
 > everywhere. Give every component the least power it needs. Assume any single
@@ -85,12 +85,12 @@ store id/role/email/name).
 - Verifying: `services/gateway/src/security/jwt-auth.middleware.ts`
   (`jwt.verify(token, secret)` — a bad/expired/tampered token → 401).
 
-**Interview note — where to store the token in the browser?** This project uses
+**Note — where to store the token in the browser?** This project uses
 `localStorage` for simplicity. The trade-off: `localStorage` is vulnerable to XSS
 (any injected script can read it); an **httpOnly cookie** can't be read by JS
-(safer against XSS) but needs CSRF protection. Knowing this trade-off is the
-point. (Our React app has no `dangerouslySetInnerHTML`, and React escapes output
-by default, which closes the usual XSS door — see [§15](#15-xss-cross-site-scripting).)
+(safer against XSS) but needs CSRF protection. (This app has no
+`dangerouslySetInnerHTML`, and React escapes output by default, which closes the
+usual XSS door — see [§15](#15-xss-cross-site-scripting).)
 
 ---
 
@@ -300,7 +300,8 @@ resists XSS out of the box — the relevant discipline is "don't opt out of it."
 
 ## 16. OWASP Top 10, mapped to this project
 
-A handy table to revise from. (OWASP Top 10 is *the* list interviewers reference.)
+The OWASP Top 10 is the industry-standard list of the most critical web
+application security risks. Here is how this project addresses each one.
 
 | OWASP risk | Where we address it |
 | --- | --- |
@@ -317,7 +318,7 @@ A handy table to revise from. (OWASP Top 10 is *the* list interviewers reference
 
 ---
 
-### One-paragraph summary you can say out loud
+### One-paragraph summary
 
 > "EasyLearn authenticates once at the gateway by verifying a signed JWT, then
 > forwards the user's identity to internal services as headers the client is not

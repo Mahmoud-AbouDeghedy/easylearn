@@ -6,7 +6,7 @@
  *   2. publish(routingKey, payload) - announce that something happened.
  *   3. subscribe(queue, routingKeys, handler) - react to events.
  *
- * Vocabulary (worth knowing for interviews):
+ * Vocabulary (the core RabbitMQ concepts):
  *   - Exchange: where producers send messages. We use a "topic" exchange, which
  *     routes a message to queues whose binding pattern matches the routing key.
  *   - Queue: a buffer that holds messages until a consumer processes them.

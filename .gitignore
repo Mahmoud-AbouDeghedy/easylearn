@@ -31,3 +31,6 @@ coverage/
 
 # Docker volumes (local data)
 .docker-data/
+
+# Private personal notes - kept locally, never published
+docs/STUDY-GUIDE.md

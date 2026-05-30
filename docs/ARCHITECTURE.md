@@ -17,12 +17,11 @@ React SPA  ──►  API Gateway  ──►  Auth / Courses / Enrollment / Noti
 ```
 
 **Why split into microservices at all (for a small app)?** Honestly, for an app
-this size a single "monolith" would be simpler — and that's a great thing to say
-in an interview, because it shows judgement. We split it on purpose **to practise
-the pattern the job needs**: independent deployability, per-service databases,
-and event-driven communication. The boundaries are drawn around clear business
-capabilities (auth, courses, enrollment, notifications), which is exactly how you
-*should* split services.
+this size a single "monolith" would be simpler. This project is split on purpose
+to demonstrate the pattern in full: **independent deployability, per-service
+databases, and event-driven communication**. The boundaries are drawn around
+clear business capabilities (auth, courses, enrollment, notifications), which is
+exactly how you *should* split services.
 
 ---
 
@@ -148,9 +147,10 @@ pattern.
 
 ---
 
-## 8. What I'd add for real production (good "next steps" answer)
+## 8. What I'd add for real production
 
-Being able to name what's *missing* shows maturity:
+A few things that are intentionally out of scope here but would matter in a
+production deployment:
 
 - **Refresh tokens** + token rotation (currently a single 1-hour access token).
 - **Idempotency keys** on event consumers (so a redelivered message can't create
@@ -162,5 +162,4 @@ Being able to name what's *missing* shows maturity:
   services.
 - **A real CI pipeline**: lint, test, `npm audit`, build, deploy.
 - **An API schema** (OpenAPI/Swagger) generated from the DTOs.
-- **Caching with Redis** for hot reads (the JD mentions Redis; here we kept the
-  stack minimal on purpose).
+- **Caching with Redis** for hot reads (kept the stack minimal here on purpose).
