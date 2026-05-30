@@ -1,0 +1,64 @@
+# =============================================================================
+# EasyLearn - Local infrastructure (MongoDB + RabbitMQ)
+# -----------------------------------------------------------------------------
+# This file starts ONLY the infrastructure your microservices depend on.
+# The Node/NestJS services themselves run on your machine via `npm run dev`
+# (faster feedback + easier debugging while you learn).
+#
+#   Start it:   docker compose up -d
+#   Stop it:    docker compose down
+#   Logs:       docker compose logs -f
+#
+# Why Docker for infra? So you DON'T have to install MongoDB or RabbitMQ by
+# hand. One command gives everyone the exact same versions.
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # MongoDB - the document database each microservice stores its data in.
+  # Each service uses its OWN database name (easylearn_auth, easylearn_courses,
+  # ...) inside this single MongoDB instance. That keeps services decoupled:
+  # one service never reads another service's tables directly.
+  # ---------------------------------------------------------------------------
+  mongo:
+    image: mongo:7
+    container_name: easylearn-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017" # host:container -> connect from your machine at localhost:27017
+    volumes:
+      - mongo-data:/data/db # persists data between restarts
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # RabbitMQ - the message broker used for ASYNCHRONOUS events between services.
+  # Example: when a learner enrolls, the Enrollment service publishes an event;
+  # the Notifications service reacts to it later, without the two ever calling
+  # each other directly. This is the heart of an event-driven microservice.
+  #
+  # The "-management" image also gives you a WEB UI at http://localhost:15672
+  # (login guest / guest) where you can literally WATCH messages flow through
+  # queues. Open it while using the app - it makes RabbitMQ click.
+  # ---------------------------------------------------------------------------
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: easylearn-rabbitmq
+    restart: unless-stopped
+    ports:
+      - "5672:5672"   # AMQP protocol - the services connect here
+      - "15672:15672" # Management web UI - you open this in a browser
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mongo-data:
+  rabbitmq-data:

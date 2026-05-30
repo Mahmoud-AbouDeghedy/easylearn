@@ -1,0 +1,50 @@
+{
+  "name": "easylearn",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EasyLearn - a production-style mini e-learning platform built with React, NestJS, MongoDB, TypeScript, microservices and RabbitMQ.",
+  "author": "Mahmoud AbouDeghedy",
+  "license": "MIT",
+  "//": "npm 'workspaces' let one `npm install` at the root install dependencies for every service + the web app at once. Each service is still self-contained (its own package.json) so it can also be built as its own Docker image.",
+  "workspaces": [
+    "services/gateway",
+    "services/auth",
+    "services/courses",
+    "services/enrollment",
+    "services/notifications",
+    "web",
+    "scripts"
+  ],
+  "scripts": {
+    "//-infra": "------- Infrastructure (MongoDB + RabbitMQ via Docker) -------",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down",
+    "infra:reset": "docker compose down -v",
+    "infra:logs": "docker compose logs -f",
+
+    "//-dev": "------- Run every service + the web app together (hot reload) -------",
+    "dev": "concurrently --kill-others-on-fail --names \"GATEWAY,AUTH,COURSES,ENROLL,NOTIFY,WEB\" --prefix-colors \"blue,green,magenta,yellow,cyan,white\" \"npm:dev:gateway\" \"npm:dev:auth\" \"npm:dev:courses\" \"npm:dev:enrollment\" \"npm:dev:notifications\" \"npm:dev:web\"",
+    "dev:backend": "concurrently --kill-others-on-fail --names \"GATEWAY,AUTH,COURSES,ENROLL,NOTIFY\" --prefix-colors \"blue,green,magenta,yellow,cyan\" \"npm:dev:gateway\" \"npm:dev:auth\" \"npm:dev:courses\" \"npm:dev:enrollment\" \"npm:dev:notifications\"",
+    "dev:gateway": "npm --workspace services/gateway run start:dev",
+    "dev:auth": "npm --workspace services/auth run start:dev",
+    "dev:courses": "npm --workspace services/courses run start:dev",
+    "dev:enrollment": "npm --workspace services/enrollment run start:dev",
+    "dev:notifications": "npm --workspace services/notifications run start:dev",
+    "dev:web": "npm --workspace web run dev",
+
+    "//-seed": "------- Demo data (run AFTER `npm run dev` is up) -------",
+    "seed": "npm --workspace scripts run seed",
+    "reset:data": "npm --workspace scripts run reset",
+
+    "//-quality": "------- Build / test everything -------",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

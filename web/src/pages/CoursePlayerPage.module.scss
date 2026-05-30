@@ -1,0 +1,158 @@
+.layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+// --- Sidebar: lesson list + quiz entry --------------------------------------
+.sidebar {
+  position: sticky;
+  top: calc(var(--topbar-height) + var(--space-4));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.progressCard {
+  padding: var(--space-4);
+}
+.progressLabel {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-2);
+  font-weight: 600;
+}
+.lessonNav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  transition: background var(--transition), color var(--transition);
+  &:hover {
+    background: var(--color-surface-2);
+    color: var(--color-text);
+  }
+}
+.navItemActive {
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  font-weight: 600;
+}
+.check {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--color-border);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: transparent;
+}
+.checkDone {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: #fff;
+}
+.navTitle {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// --- Main lesson content -----------------------------------------------------
+.lessonHeader {
+  margin-bottom: var(--space-4);
+}
+.lessonKicker {
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.lessonBody {
+  font-size: var(--text-lg);
+  line-height: 1.7;
+  color: var(--color-text);
+  white-space: pre-wrap;
+}
+.lessonFooter {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+// --- Quiz --------------------------------------------------------------------
+.question {
+  margin-bottom: var(--space-5);
+}
+.questionText {
+  font-weight: 700;
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-3);
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-2);
+  cursor: pointer;
+  transition: all var(--transition);
+  input {
+    accent-color: var(--color-primary);
+  }
+  &:hover {
+    border-color: var(--color-primary);
+  }
+}
+.optionSelected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.resultCard {
+  text-align: center;
+  padding: var(--space-8) var(--space-6);
+}
+.resultScore {
+  font-size: 4rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: var(--space-3);
+}
+.resultPass {
+  color: var(--color-success);
+}
+.resultFail {
+  color: var(--color-warning);
+}
+
+@media (max-width: 820px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: static;
+  }
+}

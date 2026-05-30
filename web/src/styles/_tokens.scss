@@ -1,0 +1,74 @@
+// =============================================================================
+// Design tokens - the single source of truth for the look & feel.
+// =============================================================================
+// We expose them as CSS custom properties (variables) so any component, and even
+// runtime theming, can use them. Change a value here and the whole app updates.
+// Keeping design decisions in ONE place is what stops a UI from looking careless.
+
+:root {
+  // --- Brand & accent colors ------------------------------------------------
+  --color-primary: #4f46e5; // indigo
+  --color-primary-dark: #4338ca;
+  --color-primary-light: #eef2ff;
+  --color-accent: #0ea5e9; // sky blue
+
+  // --- Semantic colors ------------------------------------------------------
+  --color-success: #16a34a;
+  --color-success-light: #dcfce7;
+  --color-warning: #d97706;
+  --color-warning-light: #fef3c7;
+  --color-danger: #dc2626;
+  --color-danger-light: #fee2e2;
+
+  // --- Neutrals (slate scale) ----------------------------------------------
+  --color-bg: #f8fafc; // app background
+  --color-surface: #ffffff; // cards, panels
+  --color-surface-2: #f1f5f9; // subtle fills
+  --color-border: #e2e8f0;
+  --color-text: #0f172a; // near-black
+  --color-text-muted: #64748b; // secondary text
+  --color-text-subtle: #94a3b8;
+
+  // --- Typography -----------------------------------------------------------
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    Helvetica, Arial, sans-serif;
+  --font-mono: 'SFMono-Regular', ui-monospace, 'Cascadia Code', Menlo, Consolas,
+    monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+
+  // --- Spacing scale (4px base) --------------------------------------------
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+  --space-10: 4rem;
+
+  // --- Radius ---------------------------------------------------------------
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  // --- Elevation (shadows) --------------------------------------------------
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+
+  // --- Layout ---------------------------------------------------------------
+  --sidebar-width: 248px;
+  --topbar-height: 64px;
+  --content-max: 1120px;
+
+  // --- Motion ---------------------------------------------------------------
+  --transition: 160ms cubic-bezier(0.4, 0, 0.2, 1);
+}

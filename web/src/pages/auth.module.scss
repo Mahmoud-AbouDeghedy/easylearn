@@ -1,0 +1,156 @@
+.shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+// --- Left brand panel --------------------------------------------------------
+.brandPanel {
+  background: linear-gradient(150deg, var(--color-primary), #6d28d9 55%, var(--color-accent));
+  color: #fff;
+  padding: var(--space-10) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-5);
+}
+.brandLogo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+}
+.brandLogoMark {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.18);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+}
+.brandHeadline {
+  font-size: var(--text-3xl);
+  font-weight: 800;
+  line-height: 1.15;
+  max-width: 22ch;
+}
+.brandText {
+  font-size: var(--text-lg);
+  opacity: 0.9;
+  max-width: 42ch;
+}
+.brandPoints {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.brandPoints li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  opacity: 0.95;
+}
+.tick {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.2);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+// --- Right form panel --------------------------------------------------------
+.formPanel {
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+}
+.formCard {
+  width: 100%;
+  max-width: 400px;
+}
+.formTitle {
+  font-size: var(--text-2xl);
+  margin-bottom: var(--space-1);
+}
+.formSubtitle {
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-5);
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.switchLine {
+  margin-top: var(--space-5);
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+// Role chooser (register)
+.roleRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+.roleOption {
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  cursor: pointer;
+  text-align: center;
+  transition: all var(--transition);
+  input {
+    display: none;
+  }
+}
+.roleSelected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+  font-weight: 600;
+}
+.roleLabel {
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+.roleHint {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+// Demo accounts helper box
+.demoBox {
+  margin-top: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-2);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+}
+.demoBtn {
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+@media (max-width: 860px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+  .brandPanel {
+    display: none;
+  }
+}

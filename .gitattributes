@@ -1,0 +1,10 @@
+# Normalize line endings: store text with LF in the repo. This silences the
+# "LF will be replaced by CRLF" warnings on Windows and keeps the repo
+# consistent across operating systems.
+* text=auto eol=lf
+
+# Binary files - never normalize.
+*.png binary
+*.jpg binary
+*.svg text
+*.ico binary
