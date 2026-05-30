@@ -81,20 +81,24 @@ There are **two ways to run EasyLearn**. Pick one:
 
 ### Option A — Local dev (fast hot-reload, best for reading/editing the code)
 
-Infrastructure runs in Docker; the services run on your machine with live reload.
+The Node services run on **your machine** with live reload; MongoDB + RabbitMQ
+run in **Docker**. ⚠️ Even in this mode, **Docker Desktop must be running** — the
+database and message broker live in containers. The services have nothing to
+connect to without them.
 
 ```bash
 # 0) From the project root. Copy the example env (one-time).
 #    Windows PowerShell:  Copy-Item .env.example .env
 #    macOS/Linux:         cp .env.example .env
 
-# 1) Start MongoDB + RabbitMQ (Docker). Wait ~10s the first time.
-npm run infra:up
-
-# 2) Install dependencies for every service + the web app (one-time).
+# 1) Install dependencies for every service + the web app (one-time).
 npm install
 
-# 3) Start everything (all 4 services + gateway + React app, with hot reload).
+# 2) Start MongoDB + RabbitMQ (Docker). MUST be done before step 3.
+#    (Docker Desktop has to be open/running for this to work.)
+npm run infra:up
+
+# 3) Start every service + the React app (hot reload).
 npm run dev          # or `npm run dev:resilient` (see note below)
 ```
 
@@ -106,6 +110,9 @@ npm run seed
 ```
 
 Open **http://localhost:5173** and log in. 🎉
+
+> 📄 **Day-to-day commands and a fix for common errors** (Network Error,
+> `EADDRINUSE`, "Port 5173 in use") are in **[`docs/RUNNING.md`](docs/RUNNING.md)**.
 
 > **`npm run dev` vs `npm run dev:resilient`:** `dev` stops *all* processes if
 > any one crashes at startup (`--kill-others-on-fail`) — handy for catching a
@@ -226,7 +233,8 @@ easylearn/
 │
 ├─ scripts/                # seed.ts + reset.ts (demo data)
 └─ docs/
-   ├─ CODE-TOUR.md         # 👈 step-by-step guided walkthrough of the code
+   ├─ RUNNING.md           # 👈 how to run it day-to-day + fix common errors
+   ├─ CODE-TOUR.md         # step-by-step guided walkthrough of the code
    ├─ SECURITY.md          # security principles, shown in the code
    └─ ARCHITECTURE.md      # how the pieces fit together
 ```
