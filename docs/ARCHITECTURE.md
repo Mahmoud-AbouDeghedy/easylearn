@@ -43,6 +43,41 @@ deployable.
 
 ---
 
+## 2b. Two ways to run it (and why they differ)
+
+The services are **independent by design** regardless of how you launch them.
+There are two launchers:
+
+| | **Local dev** (`npm run dev`) | **Full containers** (`npm run docker:up`) |
+| --- | --- | --- |
+| Where services run | On your host (Node, hot-reload) | Each in its own Docker container |
+| Infrastructure | Mongo + RabbitMQ in Docker | Mongo + RabbitMQ in Docker |
+| How services find each other | `localhost:<port>` | Docker service **name** (`auth`, `mongo`, …) |
+| Web app | Vite dev server (`:5173`) | Built + served by nginx (`:8080`) |
+| Best for | Reading/editing code fast | Seeing the deployable, production-style shape |
+
+**A note on `--kill-others-on-fail` (local dev only).** The `npm run dev` script
+uses `concurrently` to start all six processes in one terminal, and by default
+passes `--kill-others-on-fail` so that if one crashes at startup, they all stop —
+you notice the problem immediately. **This is purely a convenience of the local
+launcher; it is not how the services behave as an architecture.** It does *not*
+make them dependent on each other. Proof: in container mode you can run
+`docker compose -f docker-compose.full.yml restart auth` and only `auth`
+restarts — every other service keeps serving traffic. If you prefer that
+behavior locally too, use `npm run dev:resilient` (same thing without the flag),
+or start a single service with `npm run dev:auth`.
+
+**Networking is the one real difference.** On your host everything is
+`localhost`; inside Docker each container reaches the others by their service
+name on a shared network (Docker's built-in DNS). That's why
+`docker-compose.full.yml` sets, for example, `MONGO_URI=mongodb://mongo:27017`
+and `COURSES_SERVICE_URL=http://courses:4002` instead of `localhost`. Only the
+**gateway** (`:4000`) and **web** (`:8080`) publish ports to the host — the four
+internal services have no host ports at all, so they're reachable *only* through
+the gateway. That's the security boundary expressed in the infrastructure.
+
+---
+
 ## 3. A request's journey (synchronous path)
 
 Let's trace **"a learner opens a course"**:
@@ -156,10 +191,11 @@ production deployment:
 - **Idempotency keys** on event consumers (so a redelivered message can't create
   a duplicate notification) — at-least-once delivery means consumers should be
   idempotent.
-- **Containerize the services** (Dockerfile each) and orchestrate with
-  Kubernetes; add health/readiness probes.
+- **Orchestration**: the services are already containerized (a Dockerfile per
+  service + `docker-compose.full.yml`); the next step is Kubernetes manifests
+  with health/readiness probes, autoscaling, and rolling deploys.
 - **Centralized logging/tracing** (OpenTelemetry) to follow a request across
   services.
-- **A real CI pipeline**: lint, test, `npm audit`, build, deploy.
+- **A real CI pipeline**: lint, test, `npm audit`, build images, deploy.
 - **An API schema** (OpenAPI/Swagger) generated from the DTOs.
 - **Caching with Redis** for hot reads (kept the stack minimal here on purpose).

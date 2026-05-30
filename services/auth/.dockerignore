@@ -1,0 +1,9 @@
+# Keep the Docker build context small and the image clean.
+node_modules
+dist
+coverage
+*.log
+.env
+.env.*
+Dockerfile
+.dockerignore

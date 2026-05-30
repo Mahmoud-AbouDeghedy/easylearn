@@ -73,16 +73,20 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full walkthrough.
 
 <br/>
 
-## 🚀 Run it (3 commands)
+## 🚀 Run it
 
 **Prerequisites:** [Node.js 20+](https://nodejs.org), [Docker Desktop](https://www.docker.com/products/docker-desktop/) (running), and Git.
 
+There are **two ways to run EasyLearn**. Pick one:
+
+### Option A — Local dev (fast hot-reload, best for reading/editing the code)
+
+Infrastructure runs in Docker; the services run on your machine with live reload.
+
 ```bash
 # 0) From the project root. Copy the example env (one-time).
-#    Windows PowerShell:
-Copy-Item .env.example .env
-#    macOS/Linux:
-cp .env.example .env
+#    Windows PowerShell:  Copy-Item .env.example .env
+#    macOS/Linux:         cp .env.example .env
 
 # 1) Start MongoDB + RabbitMQ (Docker). Wait ~10s the first time.
 npm run infra:up
@@ -91,7 +95,7 @@ npm run infra:up
 npm install
 
 # 3) Start everything (all 4 services + gateway + React app, with hot reload).
-npm run dev
+npm run dev          # or `npm run dev:resilient` (see note below)
 ```
 
 Then, in a **second terminal**, populate the demo data:
@@ -103,8 +107,43 @@ npm run seed
 
 Open **http://localhost:5173** and log in. 🎉
 
-> First time only: `npm run infra:up` downloads the MongoDB and RabbitMQ images
-> (~600 MB), which can take a few minutes depending on your connection.
+> **`npm run dev` vs `npm run dev:resilient`:** `dev` stops *all* processes if
+> any one crashes at startup (`--kill-others-on-fail`) — handy for catching a
+> broken service immediately. `dev:resilient` drops that flag, so one service can
+> crash and restart **without** taking the others down (closer to how
+> microservices really behave). You can also run a single service alone, e.g.
+> `npm run dev:auth`.
+
+### Option B — Full stack in containers (production-style)
+
+Every microservice runs in its **own container** alongside MongoDB and RabbitMQ —
+nothing runs on your host. This is the deployable shape of the app.
+
+```bash
+# Build all images and start the whole stack (first build takes a few minutes).
+npm run docker:up
+
+# Populate demo data (one-shot seed container).
+npm run docker:seed
+```
+
+Open **http://localhost:8080** and log in. 🎉
+
+```bash
+npm run docker:logs     # tail all container logs
+npm run docker:down     # stop everything
+npm run docker:reset    # stop + delete all data
+```
+
+Because each service is its own container, you can restart one **independently**
+without touching the rest — true microservice behavior:
+
+```bash
+docker compose -f docker-compose.full.yml restart auth   # only auth restarts
+```
+
+> First time only: Docker downloads the MongoDB and RabbitMQ images (~600 MB) and
+> builds the service images, which can take a few minutes.
 
 ### 👤 Demo accounts (password for all: `Password123!`)
 
@@ -145,12 +184,20 @@ Open **http://localhost:5173** and log in. 🎉
 | `npm run infra:up` | Start MongoDB + RabbitMQ (Docker) |
 | `npm run infra:down` | Stop them (keeps data) |
 | `npm run infra:reset` | Stop them **and delete all data** |
-| `npm run dev` | Run all services + web app together |
+| `npm run dev` | Run all services + web app together (stops all if one crashes) |
+| `npm run dev:resilient` | Same, but a crash doesn't take the others down |
+| `npm run dev:auth` (etc.) | Run a single service on its own |
 | `npm run dev:backend` | Run just the back-end services |
 | `npm run seed` | Fill the app with demo data |
 | `npm run reset:data` | Wipe all app databases (then re-seed) |
 | `npm run build` | Build every service + the web app |
 | `npm test` | Run the test suites |
+| **Full-container mode** | |
+| `npm run docker:up` | Build + run the **whole** stack in containers |
+| `npm run docker:seed` | Seed demo data (one-shot container) |
+| `npm run docker:logs` | Tail all container logs |
+| `npm run docker:down` | Stop all containers |
+| `npm run docker:reset` | Stop all containers **and delete data** |
 
 <br/>
 
@@ -158,11 +205,12 @@ Open **http://localhost:5173** and log in. 🎉
 
 ```
 easylearn/
-├─ docker-compose.yml      # MongoDB + RabbitMQ
+├─ docker-compose.yml      # infra only: MongoDB + RabbitMQ (for local dev)
+├─ docker-compose.full.yml # the WHOLE stack in containers (services + infra)
 ├─ .env.example            # all configuration (copy to .env)
 ├─ package.json            # npm workspaces + the run scripts above
 │
-├─ services/
+├─ services/               # each has its own Dockerfile + .dockerignore
 │  ├─ gateway/             # API gateway: security + routing (start here)
 │  ├─ auth/                # users, registration, login, JWT
 │  ├─ courses/             # courses, lessons, quizzes (publishes events)

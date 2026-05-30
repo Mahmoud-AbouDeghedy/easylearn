@@ -23,7 +23,9 @@
     "infra:logs": "docker compose logs -f",
 
     "//-dev": "------- Run every service + the web app together (hot reload) -------",
+    "//-dev-note": "`dev` is strict: if any process crashes at startup, all stop (--kill-others-on-fail), so you notice problems fast. `dev:resilient` drops that flag so one service can crash/restart without taking the others down - closer to how microservices behave. You can also run any single service alone, e.g. `npm run dev:auth`.",
     "dev": "concurrently --kill-others-on-fail --names \"GATEWAY,AUTH,COURSES,ENROLL,NOTIFY,WEB\" --prefix-colors \"blue,green,magenta,yellow,cyan,white\" \"npm:dev:gateway\" \"npm:dev:auth\" \"npm:dev:courses\" \"npm:dev:enrollment\" \"npm:dev:notifications\" \"npm:dev:web\"",
+    "dev:resilient": "concurrently --names \"GATEWAY,AUTH,COURSES,ENROLL,NOTIFY,WEB\" --prefix-colors \"blue,green,magenta,yellow,cyan,white\" \"npm:dev:gateway\" \"npm:dev:auth\" \"npm:dev:courses\" \"npm:dev:enrollment\" \"npm:dev:notifications\" \"npm:dev:web\"",
     "dev:backend": "concurrently --kill-others-on-fail --names \"GATEWAY,AUTH,COURSES,ENROLL,NOTIFY\" --prefix-colors \"blue,green,magenta,yellow,cyan\" \"npm:dev:gateway\" \"npm:dev:auth\" \"npm:dev:courses\" \"npm:dev:enrollment\" \"npm:dev:notifications\"",
     "dev:gateway": "npm --workspace services/gateway run start:dev",
     "dev:auth": "npm --workspace services/auth run start:dev",
@@ -31,6 +33,15 @@
     "dev:enrollment": "npm --workspace services/enrollment run start:dev",
     "dev:notifications": "npm --workspace services/notifications run start:dev",
     "dev:web": "npm --workspace web run dev",
+
+    "//-docker": "------- Run the ENTIRE stack in containers (services + infra) -------",
+    "//-docker-note": "Unlike `infra:up` (which only starts MongoDB + RabbitMQ), these build and run every service in its own container too - the production-style way. First run builds the images (a few minutes).",
+    "docker:up": "docker compose -f docker-compose.full.yml up --build -d",
+    "docker:up:logs": "docker compose -f docker-compose.full.yml up --build",
+    "docker:down": "docker compose -f docker-compose.full.yml down",
+    "docker:reset": "docker compose -f docker-compose.full.yml down -v",
+    "docker:logs": "docker compose -f docker-compose.full.yml logs -f",
+    "docker:seed": "docker compose -f docker-compose.full.yml run --rm seed",
 
     "//-seed": "------- Demo data (run AFTER `npm run dev` is up) -------",
     "seed": "npm --workspace scripts run seed",

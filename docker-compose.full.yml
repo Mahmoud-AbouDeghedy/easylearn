@@ -1,0 +1,183 @@
+# =============================================================================
+# EasyLearn - FULL stack in containers (services + infrastructure).
+# =============================================================================
+# This is the production-style way to run everything: every microservice runs in
+# its own container, alongside MongoDB and RabbitMQ. Compare with the plain
+# `docker-compose.yml`, which only starts the infrastructure (you then run the
+# services on your host with `npm run dev` for fast hot-reload while developing).
+#
+#   Build + start everything:   npm run docker:up      (detached)
+#   ...watching the logs:       npm run docker:up:logs
+#   Seed demo data:             npm run docker:seed
+#   Stop:                       npm run docker:down
+#   Stop + wipe data:           npm run docker:reset
+#
+# KEY DIFFERENCE FROM LOCAL DEV - networking:
+#   On your host, services talk to each other via localhost. Inside Docker, each
+#   container reaches the others by their SERVICE NAME on the shared network
+#   (e.g. "mongo", "rabbitmq", "auth"). That's why the URLs below use service
+#   names instead of localhost. Docker's built-in DNS resolves them.
+#
+# Each service is independent: Compose can restart, scale, or stop one without
+# touching the others (try `docker compose -f docker-compose.full.yml restart auth`).
+# =============================================================================
+
+services:
+  # ---------------------------------------------------------------------------
+  # Infrastructure
+  # ---------------------------------------------------------------------------
+  mongo:
+    image: mongo:7
+    container_name: easylearn-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017" # exposed so you can browse with Compass if you want
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: easylearn-rabbitmq
+    restart: unless-stopped
+    ports:
+      - "5672:5672"   # AMQP
+      - "15672:15672" # management UI (http://localhost:15672, guest/guest)
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # Microservices (each built from its own Dockerfile)
+  # ---------------------------------------------------------------------------
+  auth:
+    build: ./services/auth
+    container_name: easylearn-auth
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      AUTH_PORT: 4001
+      MONGO_URI: mongodb://mongo:27017
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-to-a-long-random-string-at-least-32-chars}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-service-key-change-me}
+
+  courses:
+    build: ./services/courses
+    container_name: easylearn-courses
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      COURSES_PORT: 4002
+      MONGO_URI: mongodb://mongo:27017
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-service-key-change-me}
+
+  enrollment:
+    build: ./services/enrollment
+    container_name: easylearn-enrollment
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      ENROLLMENT_PORT: 4003
+      MONGO_URI: mongodb://mongo:27017
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      # The enrollment service calls the courses service directly (by name).
+      COURSES_SERVICE_URL: http://courses:4002
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-service-key-change-me}
+
+  notifications:
+    build: ./services/notifications
+    container_name: easylearn-notifications
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      NOTIFICATIONS_PORT: 4004
+      MONGO_URI: mongodb://mongo:27017
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+
+  gateway:
+    build: ./services/gateway
+    container_name: easylearn-gateway
+    restart: unless-stopped
+    depends_on:
+      - auth
+      - courses
+      - enrollment
+      - notifications
+    ports:
+      - "4000:4000" # the ONLY backend port published to the host
+    environment:
+      NODE_ENV: production
+      GATEWAY_PORT: 4000
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-to-a-long-random-string-at-least-32-chars}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-service-key-change-me}
+      # The browser runs on the host, so CORS must allow the host origin where
+      # the web container is published (port 8080 below).
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:8080}
+      # Internal service URLs use Docker service names.
+      AUTH_SERVICE_URL: http://auth:4001
+      COURSES_SERVICE_URL: http://courses:4002
+      ENROLLMENT_SERVICE_URL: http://enrollment:4003
+      NOTIFICATIONS_SERVICE_URL: http://notifications:4004
+
+  # ---------------------------------------------------------------------------
+  # Web app (React SPA, served by nginx)
+  # ---------------------------------------------------------------------------
+  web:
+    build:
+      context: ./web
+      args:
+        # Baked in at build time; the browser reaches the gateway on the host.
+        VITE_API_URL: http://localhost:4000/api
+    container_name: easylearn-web
+    restart: unless-stopped
+    depends_on:
+      - gateway
+    ports:
+      - "8080:80" # open the app at http://localhost:8080
+
+  # ---------------------------------------------------------------------------
+  # Seed runner (one-shot; only runs when you ask for it).
+  #   npm run docker:seed
+  # The "manual" profile keeps it from starting with `up`.
+  # ---------------------------------------------------------------------------
+  seed:
+    build: ./scripts
+    profiles: ["manual"]
+    depends_on:
+      - gateway
+    environment:
+      # Seed talks to the gateway by service name, and to Mongo directly.
+      VITE_API_URL: http://gateway:4000/api
+      MONGO_URI: mongodb://mongo:27017
+
+volumes:
+  mongo-data:
+  rabbitmq-data:
