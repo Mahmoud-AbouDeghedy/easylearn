@@ -178,6 +178,7 @@ easylearn/
 │
 ├─ scripts/                # seed.ts + reset.ts (demo data)
 └─ docs/
+   ├─ CODE-TOUR.md         # 👈 step-by-step guided walkthrough of the code
    ├─ SECURITY.md          # security principles, shown in the code
    └─ ARCHITECTURE.md      # how the pieces fit together
 ```
@@ -186,7 +187,12 @@ easylearn/
 
 ## 🗺️ A suggested reading order (so you don't get lost)
 
-You don't have to read everything. To understand the system fast:
+👉 **New to the codebase? Follow [`docs/CODE-TOUR.md`](docs/CODE-TOUR.md)** — a
+step-by-step, checklist-style walkthrough that traces real requests end-to-end
+(login → reading data → the RabbitMQ event flow), telling you exactly which file
+to open and what to look for at each stop.
+
+For a quick orientation, the five files that matter most:
 
 1. `services/gateway/src/main.ts` — the request pipeline, top to bottom.
 2. `services/auth/src/auth/auth.service.ts` — how login/registration & JWTs work.
